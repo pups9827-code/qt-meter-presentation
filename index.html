@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' https://mc.yandex.ru https://yastatic.net; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; connect-src https://mc.yandex.ru; img-src 'self' https://mc.yandex.ru; font-src 'self'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval' https://mc.yandex.ru https://yastatic.net; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; connect-src https://mc.yandex.ru; img-src 'self' https://mc.yandex.ru; font-src 'self'; frame-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <script src="metrika.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,9 +10,12 @@
   <meta name="description" content="pupsiks — личная коллекция презентаций и документация Python.">
   <title>pupsiks</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=brand-shine3">
+  <link rel="stylesheet" href="styles.css?v=brand-shine3-sql1">
   <link rel="stylesheet" href="intro.css?v=panel-title4">
   <script src="script.js" defer></script>
+  <link rel="stylesheet" href="sql/practice.css?v=4">
+  <script src="sql/catalog.js?v=2" defer></script>
+  <script src="sql/practice.js?v=6" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -24,10 +27,11 @@
       </svg>
       <span>pupsiks</span>
     </a>
-    <span class="header-note">Личное пространство</span>
+    <a class="header-note sql-anchor" href="#sql-practice">SQL практика ↓</a>
   </header>
 
-  <main class="layout">
+  <main>
+  <div class="layout">
     <section class="intro" aria-labelledby="intro-title">
       <div class="intro-copy">
         <div class="intro-heading"><h1 id="intro-title">PUPSIKS</h1><span>Коллекция идей</span></div>
@@ -120,6 +124,117 @@
         </button>
       </article>
     </section>
+  </div>
+
+  <section class="sql-section" id="sql-practice" aria-labelledby="sql-title">
+    <div class="sql-levels" role="group" aria-label="Сложность заданий">
+      <button type="button" data-sql-level="easy" aria-pressed="true">Простой</button>
+      <button type="button" data-sql-level="medium" aria-pressed="false">Средний</button>
+      <button type="button" data-sql-level="hard" aria-pressed="false">Сложный</button>
+    </div>
+    <div class="sql-heading">
+      <h2 id="sql-title">SQL <em>практика.</em></h2>
+      <p>Пиши запросы к учебной базе и сразу смотри, какие строки они возвращают.</p>
+    </div>
+
+    <div id="sql-level-empty" class="sql-level-empty" role="status" hidden>
+      <h3>Заданий пока нет</h3>
+      <p>Здесь появятся задачи сложного уровня.</p>
+    </div>
+
+    <div id="sql-workspace" class="sql-workspace">
+      <section class="sql-panel sql-task" aria-labelledby="task-title">
+        <div class="sql-bar">
+          <span id="task-number" class="sql-meta">Задание 01 / 20</span>
+          <div class="sql-task-nav">
+            <button id="task-prev" type="button" aria-label="Предыдущее задание">←</button>
+            <button id="task-next" type="button" aria-label="Следующее задание">→</button>
+          </div>
+        </div>
+        <div class="sql-task-body">
+          <select id="task-picker" class="sql-task-picker" aria-label="Выбор задания уровня"></select>
+          <p id="task-topic" class="sql-topic"></p>
+          <h3 id="task-title">Все пользователи</h3>
+          <p id="task-description">Выведи все строки и столбцы таблицы users.</p>
+          <div class="sql-expected">
+            <span class="sql-meta">Столбцы в ответе</span>
+            <div id="task-columns"></div>
+          </div>
+          <details id="sql-hint" class="sql-hint">
+            <summary>Подсказка</summary>
+            <p id="hint-text"></p>
+          </details>
+        </div>
+      </section>
+
+      <section class="sql-panel sql-editor" aria-labelledby="sql-editor-title">
+        <div class="sql-bar">
+          <h3 id="sql-editor-title"><span class="sql-editor-mark" aria-hidden="true">&gt;_</span> Редактор запроса</h3>
+          <span class="sql-engine">SQLite</span>
+        </div>
+        <div class="sql-code">
+          <pre id="sql-lines" class="sql-lines" aria-hidden="true">1</pre>
+          <div class="sql-code-input">
+            <pre id="sql-highlight" class="sql-highlight" aria-hidden="true"></pre>
+            <textarea id="sql-query" aria-label="Твой SQL-запрос" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" maxlength="10000"></textarea>
+          </div>
+        </div>
+        <div class="sql-actions">
+          <button id="sql-reset" class="sql-reset" type="button">Сбросить</button>
+          <kbd id="sql-shortcut" aria-hidden="true">Ctrl ↵</kbd>
+          <button id="sql-run" class="sql-run" type="button" aria-keyshortcuts="Control+Enter Meta+Enter"><span aria-hidden="true">▶</span> Выполнить</button>
+        </div>
+      </section>
+
+      <section class="sql-panel sql-output" aria-label="Результаты и данные">
+        <div class="sql-bar sql-result-bar">
+          <div class="sql-tabs" role="tablist" aria-label="Результат запроса и учебные таблицы">
+            <button id="sql-tab-result" type="button" role="tab" aria-controls="sql-result-pane" aria-selected="true" data-view="result">Результат</button>
+            <button id="sql-tab-users" type="button" role="tab" aria-controls="sql-users-pane" aria-selected="false" tabindex="-1" data-view="users">users</button>
+            <button id="sql-tab-orders" type="button" role="tab" aria-controls="sql-orders-pane" aria-selected="false" tabindex="-1" data-view="orders">orders</button>
+          </div>
+        </div>
+        <div id="sql-result-pane" role="tabpanel" aria-labelledby="sql-tab-result" tabindex="0">
+          <div class="sql-feedback" id="sql-feedback" role="status" data-state="idle">
+            <span class="sql-feedback-icon" aria-hidden="true">&gt;_</span>
+            <div><strong id="sql-message">Здесь появится результат</strong><p id="sql-detail">Запусти запрос, чтобы увидеть ответ SQLite.</p></div>
+          </div>
+          <div id="sql-result" class="sql-result"></div>
+        </div>
+        <div id="sql-users-pane" role="tabpanel" aria-labelledby="sql-tab-users" tabindex="0" hidden>
+          <div id="sql-users-data" class="sql-result"></div>
+        </div>
+        <div id="sql-orders-pane" role="tabpanel" aria-labelledby="sql-tab-orders" tabindex="0" hidden>
+          <div id="sql-orders-data" class="sql-result"></div>
+        </div>
+      </section>
+
+      <section class="sql-panel sql-schema" aria-label="Схема базы">
+        <div id="sql-schema-content" class="sql-schema-content">
+          <div class="sql-bar">
+            <h3 id="sql-schema-title">Схема базы</h3>
+            <button id="sql-schema-expand" class="sql-schema-control" type="button" aria-label="Развернуть схему" aria-haspopup="dialog" title="Развернуть схему">⤢</button>
+          </div>
+          <div id="sql-schema-map" class="sql-schema-map" role="group" aria-label="Холст схемы" aria-describedby="sql-schema-note" tabindex="0">
+            <canvas id="sql-schema-links" aria-hidden="true"></canvas>
+            <div id="sql-schema-world" class="sql-schema-world"></div>
+          </div>
+          <div class="sql-schema-footer">
+            <div class="sql-schema-controls" role="group" aria-label="Масштаб схемы">
+              <button id="sql-schema-zoom-out" class="sql-schema-control" type="button" aria-label="Уменьшить схему" title="Уменьшить схему">−</button>
+              <span id="sql-schema-scale" class="sql-schema-scale">100%</span>
+              <button id="sql-schema-zoom-in" class="sql-schema-control" type="button" aria-label="Увеличить схему" title="Увеличить схему">+</button>
+              <button id="sql-schema-fit" class="sql-schema-control sql-schema-fit" type="button" title="Показать обе таблицы целиком">Вписать</button>
+            </div>
+            <p id="sql-schema-note" class="sql-schema-note">Перетаскивай таблицы за заголовок или двигай сам холст. Нажатие на имя вставит его в запрос.</p>
+            <p class="sql-schema-relation">users.id → orders.user_id</p>
+          </div>
+        </div>
+      </section>
+      <div id="sql-schema-divider" class="sql-schema-divider" role="separator" tabindex="0" aria-label="Ширина схемы базы" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="440" aria-valuenow="240"></div>
+      <dialog id="sql-schema-dialog" class="sql-schema-dialog" aria-labelledby="sql-schema-title"></dialog>
+    </div>
+  </section>
   </main>
 
   <dialog class="collection" aria-labelledby="collection-title">

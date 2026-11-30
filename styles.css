@@ -330,3 +330,7 @@ body.collection-open { overflow: hidden; }
 @media (max-width: 700px) {
   .intro-contact { margin-top: 22px; }
 }
+
+.sql-anchor { color: var(--muted); text-decoration: none; transition: color 180ms; }
+.sql-anchor:hover, .sql-anchor:focus-visible { color: var(--paper); }
+@media (max-width: 700px) { .header-note.sql-anchor { display: inline; font-size: 10px; letter-spacing: .05em; } }
