@@ -2,13 +2,13 @@
 
 (() => {
   const atmosphere = document.querySelector('.site-atmosphere');
-  const video = atmosphere.querySelector('video');
+  const animation = atmosphere.querySelector('img');
   const practice = document.querySelector('#sql-practice');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let fadeStart;
   let fadeEnd;
   let travel;
-  let playRequested = false;
+  let animationRequested = false;
   let frame = 0;
 
   const clamp = value => Math.max(0, Math.min(1, value));
@@ -23,15 +23,15 @@
     atmosphere.style.setProperty('--atmosphere-opacity', opacity);
     atmosphere.style.setProperty('--atmosphere-offset', `${offset}px`);
 
-    const shouldPlay = opacity > 0 && !document.hidden &&
+    const shouldAnimate = opacity > 0 && !document.hidden &&
       !reducedMotion.matches && !navigator.connection?.saveData;
-    if (shouldPlay === playRequested) return;
-    playRequested = shouldPlay;
-    if (shouldPlay) {
-      if (!video.hasAttribute('src')) video.src = video.dataset.src;
-      video.play().catch(() => { /* Keep the poster if autoplay or loading fails. */ });
+    if (shouldAnimate === animationRequested) return;
+    animationRequested = shouldAnimate;
+    if (shouldAnimate) {
+      animation.src = animation.dataset.src;
     } else {
-      video.pause();
+      animation.classList.remove('has-animation');
+      animation.removeAttribute('src');
     }
   }
 
@@ -48,8 +48,10 @@
     scheduleRender();
   }
 
-  video.addEventListener('playing', () => video.classList.add('has-video-frame'));
-  video.addEventListener('error', () => video.classList.remove('has-video-frame'));
+  animation.addEventListener('load', () => {
+    if (animationRequested) animation.classList.add('has-animation');
+  });
+  animation.addEventListener('error', () => animation.classList.remove('has-animation'));
   window.addEventListener('scroll', scheduleRender, { passive: true });
   window.addEventListener('resize', measure, { passive: true });
   window.addEventListener('pageshow', measure);
