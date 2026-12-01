@@ -8,7 +8,7 @@
 }
 * { box-sizing: border-box; }
 html { background: #000; }
-body { margin: 0; background: #000; color: var(--paper); font-family: Georgia, 'Times New Roman', serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; isolation: isolate; background: #000; color: var(--paper); font-family: Georgia, 'Times New Roman', serif; -webkit-font-smoothing: antialiased; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { color: inherit; font: inherit; }
 button:focus-visible, a:focus-visible { outline: 1px solid var(--paper); outline-offset: -5px; }
@@ -22,6 +22,7 @@ button { border-radius: 0; }
   .site-header .brand {
     position: relative;
     isolation: isolate;
+    mix-blend-mode: screen;
     overflow: hidden;
     color: #bebebe;
     background: #000;
@@ -66,16 +67,13 @@ h1 { font-size: 26px; letter-spacing: .13em; margin: 0; font-weight: 600; }
   display: flex;
   container-type: inline-size;
   min-width: 0;
-  border-right: 1px solid var(--line);
 }
 .panel {
   position: relative;
   isolation: isolate;
   flex: 1 1 0px;
   min-width: var(--rail);
-  border-left: 1px solid var(--line);
   overflow: hidden;
-  background: #000;
   --preview-width: min(72.5cqw, 100cqw - 3 * var(--rail));
   transition: flex-grow var(--panel-slide);
 }
@@ -87,9 +85,18 @@ h1 { font-size: 26px; letter-spacing: .13em; margin: 0; font-weight: 600; }
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(165deg, #111 0%, #090909 40%, #000 85%);
+  background: linear-gradient(180deg, transparent, #03050bd9 18%, #03050bba 72%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 13% 85%, transparent);
   opacity: 0;
   transition: opacity 280ms ease-out;
+}
+.panel + .panel::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, #ddd5 12%, #d2d7ee30 50%, transparent 90%);
 }
 .panel.is-active::before { opacity: 1; transition-duration: 360ms; }
 .panel-art {
@@ -100,6 +107,10 @@ h1 { font-size: 26px; letter-spacing: .13em; margin: 0; font-weight: 600; }
   pointer-events: none;
   opacity: 0;
   filter: brightness(0);
+  mask-image:
+    linear-gradient(180deg, transparent, #000 12% 72%, transparent),
+    var(--art-side-mask, linear-gradient(90deg, transparent, #000 8% 77%, transparent));
+  mask-composite: intersect;
   transition: opacity 420ms ease-out, filter 420ms ease-out;
 }
 .panel.is-active .panel-art {
@@ -120,7 +131,7 @@ h1 { font-size: 26px; letter-spacing: .13em; margin: 0; font-weight: 600; }
 .portrait {
   container-type: inline-size;
   overflow: hidden;
-  mask-image: linear-gradient(90deg, #000 55%, rgba(0, 0, 0, .25));
+  --art-side-mask: linear-gradient(90deg, transparent, #000 9% 55%, transparent);
 }
 .project-preview {
   background:
@@ -217,6 +228,7 @@ h1 { font-size: 26px; letter-spacing: .13em; margin: 0; font-weight: 600; }
   text-align: left;
 }
 .panel-title { position: absolute; top: 18px; left: calc(100% - 22px); transform: rotate(90deg); transform-origin: 0 0; white-space: nowrap; font-size: clamp(36px, 4.4vw, 76px); line-height: 1; font-weight: 400; letter-spacing: -.04em; }
+.panel-title { text-shadow: 0 2px 14px #000b; }
 .panel-title-python { font-size: clamp(31px, 3.7vw, 64px); letter-spacing: -.045em; }
 .panel-content {
   position: relative;
@@ -331,6 +343,60 @@ body.collection-open { overflow: hidden; }
   .intro-contact { margin-top: 22px; }
 }
 
-.sql-anchor { color: var(--muted); text-decoration: none; transition: color 180ms; }
+.sql-anchor { color: #bfc2c8; text-decoration: none; transition: color 180ms; }
 .sql-anchor:hover, .sql-anchor:focus-visible { color: var(--paper); }
 @media (max-width: 700px) { .header-note.sql-anchor { display: inline; font-size: 10px; letter-spacing: .05em; } }
+
+.site-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--atmosphere-opacity, 1);
+}
+
+.site-atmosphere-frame {
+  position: absolute;
+  inset: -96px 0;
+  transform: translateY(var(--atmosphere-offset, 0px));
+  background: url("images/black-hole-poster.jpg") 57% center / cover no-repeat;
+  opacity: .43;
+}
+
+.site-atmosphere-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 57% center;
+  visibility: hidden;
+}
+
+.site-atmosphere-frame video.has-video-frame { visibility: visible; }
+
+.site-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #000c, #0005 31%, transparent 60%, #0004),
+    linear-gradient(180deg, #0009, transparent 30%, #0002 70%, #000c);
+}
+
+@media (max-width: 700px) {
+  .site-atmosphere-frame { inset: -65px -32%; opacity: .36; }
+  .site-atmosphere::after {
+    background: linear-gradient(180deg, #000b, transparent 32%, #0002 68%, #000c);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-atmosphere-frame { transform: none; }
+  .site-atmosphere-frame video.has-video-frame { visibility: hidden; }
+}
+
+.sql-heading p {
+  color: #c5c6cf;
+  text-shadow: 0 1px 5px #000;
+}

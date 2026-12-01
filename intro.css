@@ -25,6 +25,9 @@
   .panel {
     --divider-start: 420ms;
     --title-start: 1580ms;
+  }
+
+  .panel + .panel::after {
     animation: intro-divider-in 500ms ease-out var(--divider-start) backwards;
   }
 
@@ -65,8 +68,8 @@
 }
 
 @keyframes intro-divider-in {
-  from { border-left-color: transparent; }
-  to { border-left-color: var(--line); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes intro-title-in {
