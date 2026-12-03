@@ -135,8 +135,8 @@ h1 { font-size: 26px; letter-spacing: .13em; margin: 0; font-weight: 600; }
 }
 .project-preview {
   background:
-    linear-gradient(180deg, #0003, #0009 44%, #000 96%),
-    url("presentation/previews/slide-5.jpg") 75% center / cover no-repeat;
+    radial-gradient(ellipse at 36% 38%, rgba(128, 138, 161, .20), transparent 58%),
+    linear-gradient(135deg, rgba(17, 20, 28, .80), rgba(4, 5, 9, .92) 68%, transparent);
 }
 .portrait::before {
   content: '';
@@ -399,4 +399,19 @@ body.collection-open { overflow: hidden; }
 .sql-heading p {
   color: #c5c6cf;
   text-shadow: 0 1px 5px #000;
+}
+.project-content { padding-top: clamp(35px, 5vh, 65px); padding-right: 15px; }
+.project-entry { padding: 18px 0; border-bottom: 1px solid #ffffff38; }
+.project-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 15px; }
+.project-content .project-row h2 { font-size: clamp(20px, 2.1vw, 35px); }
+.project-content .collection-link { white-space: normal; font-size: 10px; letter-spacing: .03em; }
+.project-entry time, .project-checksum { color: #b6b6b6; font: 10px/1.5 'Courier New', monospace; }
+.project-entry p { margin: 10px 0 0; color: #dedede; font: 13px/1.5 Georgia, serif; text-shadow: 0 1px 5px #000; }
+.project-checksum { display: inline-block; margin-top: 5px; }
+.panel.is-active .project-checksum { pointer-events: auto; }
+@media (max-width: 700px) {
+  .project-content { padding-top: 65px; }
+  .project-entry { padding: 12px 0; }
+  .project-content .project-row h2 { font-size: 21px; }
+  .project-entry p { font-size: 12px; }
 }
